@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none';"
+    />
+    <title>ShadowSeat — Shade-Side Transit Utility for G2</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div>
+          <h1>ShadowSeat</h1>
+          <p class="subtitle" data-i18n="subtitle">Offline solar-geometry seat picker &middot; 576&times;288 monochrome green</p>
+        </div>
+      </div>
+      <div class="status-group">
+        <button id="btn-lang" type="button" class="lang-btn" aria-label="Toggle language EN/FR">EN | FR</button>
+        <span id="host-badge" class="badge">Browser Preview</span>
+        <span class="badge badge-muted" data-i18n="offlineBadge">0 API &middot; 0 GPS</span>
+      </div>
+    </header>
+
+    <main class="shell">
+      <section class="panel waveguide-panel" aria-label="G2 Waveguide Preview">
+        <div class="panel-head">
+          <h2 data-i18n="hudTitle">G2 Waveguide Output</h2>
+          <span id="style-meta" class="meta">2&times; supersampled &middot; 4 live watch-faces</span>
+        </div>
+
+        <div class="bezel">
+          <div class="waveguide-fit" id="waveguide-fit">
+            <div class="waveguide" id="waveguide" role="img" aria-label="Simulated Even Realities G2 glasses display">
+              <canvas id="g2-i1" width="288" height="144" class="g2-tile"></canvas>
+              <canvas id="g2-i2" width="288" height="144" class="g2-tile"></canvas>
+              <canvas id="g2-i3" width="288" height="68" class="g2-tile"></canvas>
+              <canvas id="g2-i4" width="288" height="68" class="g2-tile"></canvas>
+              <div id="g2-t1" class="g2-text g2-hint"></div>
+            </div>
+          </div>
+        </div>
+
+        <p id="aria-verdict" class="verdict-summary" aria-live="polite"></p>
+
+        <div class="face-picker" aria-label="G2 HUD Watch-Face Selector">
+          <div id="face-buttons" class="face-row" role="group" aria-label="Watch-face styles"></div>
+          <p id="face-desc" class="note"></p>
+        </div>
+
+        <div class="hw-controls" aria-label="Hardware Input Simulator">
+          <button id="btn-r1-flip" type="button" class="hw-btn hw-primary" aria-pressed="false">
+            <span class="hw-tag" data-i18n="hwFlipTag">R1 &middot; id 2</span>
+            <span data-i18n="hwFlipLabel">Flip Direction</span>
+          </button>
+          <button id="btn-tr-mode" type="button" class="hw-btn" aria-pressed="false">
+            <span class="hw-tag" data-i18n="hwModeTag">Right Temple &middot; id 1</span>
+            <span data-i18n="hwModeLabel">Shade / Sun</span>
+          </button>
+          <button id="btn-tl-facing" type="button" class="hw-btn" aria-pressed="false">
+            <span class="hw-tag" data-i18n="hwFacingTag">Left Temple &middot; id 3</span>
+            <span data-i18n="hwFacingLabel">Seat Facing</span>
+          </button>
+          <button id="btn-r1-prev" type="button" class="hw-btn">
+            <span class="hw-tag" data-i18n="hwPrevTag">R1 Swipe &uarr;</span>
+            <span data-i18n="hwPrevLabel">Prev Line</span>
+          </button>
+          <button id="btn-r1-next" type="button" class="hw-btn">
+            <span class="hw-tag" data-i18n="hwNextTag">R1 Swipe &darr;</span>
+            <span data-i18n="hwNextLabel">Next Line</span>
+          </button>
+          <button id="btn-exit" type="button" class="hw-btn hw-danger">
+            <span class="hw-tag" data-i18n="hwExitTag">Root 2&times; Tap</span>
+            <span data-i18n="hwExitLabel">System Exit</span>
+          </button>
+        </div>
+
+        <div class="schematic-wrap">
+          <div class="panel-head">
+            <h3 data-i18n="geomTitle">Corridor Geometry &amp; Sun Bearing</h3>
+            <span id="route-meta" class="meta"></span>
+          </div>
+          <svg id="route-svg" viewBox="0 0 560 210" class="route-svg" role="img" aria-label="Corridor top-down map with sun vector"></svg>
+          <p id="route-note" class="note"></p>
+        </div>
+      </section>
+
+      <section class="panel config-panel" aria-label="Companion Configuration">
+        <div class="panel-head">
+          <h2 data-i18n="compTitle">Companion Controls</h2>
+          <span id="tz-badge" class="meta"></span>
+        </div>
+
+        <div class="field-row">
+          <label for="corridor-select" data-i18n="corridorLabel">Corridor</label>
+          <select id="corridor-select"></select>
+        </div>
+
+        <div class="field-grid-2">
+          <div class="field-row">
+            <label for="date-input" data-i18n="dateLabel">Date</label>
+            <input id="date-input" type="date" />
+          </div>
+          <div class="field-row">
+            <label for="time-slider" data-i18n="timeLabel">Departure Time</label>
+            <div class="time-inline">
+              <strong id="time-readout" class="tabular">08:30</strong>
+              <button id="btn-now" type="button" class="mini-btn" data-i18n="nowBtn">Now</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <input id="time-slider" type="range" min="0" max="1435" step="5" value="510" aria-label="Departure time slider" />
+        </div>
+
+        <div class="preset-row" aria-label="Seasonal Presets">
+          <button type="button" class="preset-btn" data-date="2026-06-21" data-min="510" data-i18n="presetSolstice">Solstice 08:30</button>
+          <button type="button" class="preset-btn" data-date="2026-10-15" data-min="510" data-i18n="presetOct">Oct Flip 08:30</button>
+          <button type="button" class="preset-btn" data-date="2026-12-21" data-min="750" data-i18n="presetWinter">Winter 12:30</button>
+          <button type="button" class="preset-btn" data-date="2026-05-15" data-min="1095" data-i18n="presetEvening">Evening 18:15</button>
+        </div>
+
+        <div class="telemetry-grid">
+          <div class="metric">
+            <span class="metric-label" data-i18n="altLabel">Sun Alt</span>
+            <strong id="m-alt" class="tabular">--</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-label" data-i18n="azLabel">Sun Az</span>
+            <strong id="m-az" class="tabular">--</strong>
+          </div>
+          <div class="metric">
+            <span id="m-left-label" class="metric-label">Left Sun</span>
+            <strong id="m-left" class="tabular">--</strong>
+          </div>
+          <div class="metric">
+            <span id="m-right-label" class="metric-label">Right Sun</span>
+            <strong id="m-right" class="tabular">--</strong>
+          </div>
+        </div>
+        <p class="note" data-i18n="physicsNote">Verdict weights exposure by sun elevation &amp; perpendicular window angle (broadside glare beats glancing rear sun).</p>
+
+        <div class="season-box">
+          <div class="panel-head">
+            <h3><span data-i18n="seasonTitle">Seasonal Flip Calendar</span> (<span id="season-time">08:30</span>)</h3>
+            <span id="season-verdict" class="meta"></span>
+          </div>
+          <div id="season-strip" class="season-strip" aria-label="Monthly recommended side"></div>
+          <div class="legend">
+            <span><i class="swatch sw-l"></i> <span data-i18n="legendL">Sit L</span></span>
+            <span><i class="swatch sw-r"></i> <span data-i18n="legendR">Sit R</span></span>
+            <span><i class="swatch sw-n"></i> <span data-i18n="legendN">Night</span></span>
+            <span><i class="swatch sw-e"></i> <span data-i18n="legendE">Either/Tunnel</span></span>
+          </div>
+        </div>
+
+        <div class="segments-box">
+          <div class="panel-head">
+            <h3 data-i18n="segTitle">Segment Breakdown</h3>
+            <span class="meta" data-i18n="segMeta">Straight bearings</span>
+          </div>
+          <div id="segment-list" class="segment-list"></div>
+        </div>
+
+        <details class="custom-box" id="import-box">
+          <summary data-i18n="importSummary">Import GPX / GeoJSON / GTFS or Add Corridor</summary>
+          <div class="custom-body">
+            <div class="import-drop" id="import-drop">
+              <p class="import-title" data-i18n="importTitle">1-Click Offline File Import</p>
+              <p class="note" data-i18n="importFormats">Supports .gpx, .geojson, GTFS shapes.txt &amp; stops.txt (auto-simplified &le; 48 pts).</p>
+              <div class="import-actions">
+                <button id="btn-choose-file" type="button" class="hw-btn hw-primary file-label" data-i18n="chooseFile">Choose File</button>
+                <input id="import-file" type="file" accept=".gpx,.geojson,.json,.txt,.csv" hidden />
+                <button id="btn-sample-gpx" type="button" class="mini-btn" data-i18n="sampleGpx">Load Sample GPX</button>
+                <button id="btn-export-gpx" type="button" class="mini-btn" data-i18n="exportGpx">Export Current GPX</button>
+              </div>
+              <p id="import-msg" class="note" aria-live="polite"></p>
+            </div>
+            <hr class="divider" />
+            <div class="field-grid-2">
+              <div class="field-row">
+                <label for="custom-name" data-i18n="customNameLabel">Line Name</label>
+                <input id="custom-name" type="text" placeholder="e.g. RER B South" maxlength="22" />
+              </div>
+              <div class="field-row">
+                <label for="custom-short" data-i18n="customShortLabel">Short Tag</label>
+                <input id="custom-short" type="text" placeholder="e.g. PAR RB" maxlength="10" />
+              </div>
+            </div>
+            <div class="field-row">
+              <label for="custom-offset" data-i18n="customOffsetLabel">UTC Offset (minutes, e.g. 0 UTC, 60 CET)</label>
+              <input id="custom-offset" type="number" value="60" min="-720" max="840" step="15" />
+            </div>
+            <div class="field-row">
+              <label for="custom-lines" data-i18n="customLinesLabel">Stations (Name, lat, lon, min, surface|tunnel)</label>
+              <textarea id="custom-lines" rows="4" placeholder="Denfert, 48.8339, 2.3324, 0, tunnel&#10;Cité Univ, 48.8214, 2.3389, 5, surface&#10;Antony, 48.7549, 2.3010, 14, surface"></textarea>
+            </div>
+            <div class="custom-actions">
+              <button id="btn-add-corridor" type="button" class="hw-btn hw-primary" data-i18n="saveCorridor">Save Corridor</button>
+              <button id="btn-clear-custom" type="button" class="mini-btn" data-i18n="clearCustom">Clear Custom</button>
+            </div>
+            <p id="custom-msg" class="note"></p>
+          </div>
+        </details>
+      </section>
+    </main>
+
+    <div id="exit-modal" class="modal-backdrop" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="exit-title">
+        <h3 id="exit-title" data-i18n="exitTitle">System Exit Confirmation</h3>
+        <p data-i18n="exitBody">Root double-tap invokes bridge.shutDownPageContainer(1) as required by Even Hub Publication Review.</p>
+        <div class="modal-actions">
+          <button id="btn-exit-stay" type="button" class="hw-btn hw-primary" data-i18n="exitStay">Stay in ShadowSeat</button>
+          <button id="btn-exit-close" type="button" class="hw-btn" data-i18n="exitConfirm">Confirm Exit (simulated)</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
